@@ -1,21 +1,19 @@
-name: mesa-2604
+name: lengau-mesa-2604-powervr
 license: MIT
 base: core26
-summary: Mesa libraries for core26 snaps
+summary: Mesa libraries for core26 snaps (SpacemiT K3 / PowerVR BXM-4-64)
 description: |
-  A content snap containing the mesa libraries and drivers for `base: core26` snaps.
+  A content snap containing the mesa libraries and drivers for `base: core26`
+  snaps, built from the LoweRAM/mesa `toasted-powervr` branch with the
+  PowerVR BXM-4-64 Vulkan driver and all performance fixes.
 
-  It supports a broad range of hardware through the Mesa stack as well as Nvidia
-  drivers installed from your distribution through the native SnapD support.
+  Replaces `mesa-2604` on SpacemiT K3 (FML13V05) hardware. Connect your
+  application's `gpu-2604` plug to this snap instead of `mesa-2604`.
 
-  To make use of this snap in your application, allowing for GPU acceleration on
-  a broader set of hardware without including the drivers in your snap, refer to the
-  documentation below:
-
-  https://ubuntu.com/frame/docs/26/how-to/use-snap-graphics/
-website: https://github.com/canonical/mesa-2604
-contact: https://github.com/canonical/mesa-2604/issues
-source-code: https://github.com/canonical/mesa-2604
+  https://github.com/LoweRAM/mesa
+website: https://github.com/LoweRAM/mesa
+contact: https://github.com/lengau/K3/issues
+source-code: https://github.com/LoweRAM/mesa-2604
 
 compression: lzo
 adopt-info: dri
@@ -24,11 +22,7 @@ grade: stable
 confinement: strict
 
 platforms:
-  amd64:
   arm64:
-  armhf:
-  ppc64el:
-  s390x:
   riscv64:
 
 package-repositories:
@@ -113,15 +107,12 @@ parts:
       - libgl1-mesa-dri
       - va-driver-all
       - libvdpau-va-gl1
-      - mesa-vulkan-drivers
       - libglx-mesa0
     prime:
       - usr/lib
       - usr/share/doc/*/copyright
       - usr/share/drirc.d
-      - usr/share/vulkan
     override-stage: |
-      sed -i 's@/usr/lib/[a-z0-9_-]\+/@@' ${CRAFT_PART_INSTALL}/usr/share/vulkan/*/*.json
       craftctl default
       craftctl set version=$(
         dpkg-parsechangelog \
@@ -129,6 +120,48 @@ parts:
           --show-field Version \
         | sed -rne 's/(^[0-9.]+).*/\1/p'
       )-snap$( git -C $CRAFT_PROJECT_DIR rev-list --count HEAD )
+
+  powervr-vulkan:
+    # PowerVR BXM-4-64 Vulkan driver built from LoweRAM/mesa toasted-powervr
+    #   o libvulkan_powervr_mesa.so
+    #   o powervr_mesa_icd.json
+    plugin: meson
+    source: https://github.com/LoweRAM/mesa.git
+    source-tag: null
+    source-branch: toasted-powervr
+    source-depth: 1
+    meson-parameters:
+      - --buildtype=release
+      - -Dgallium-drivers=
+      - -Dvulkan-drivers=imagination
+      - -Dplatforms=wayland
+      - -Dglx=disabled
+      - -Degl=disabled
+      - -Dgles1=disabled
+      - -Dgles2=disabled
+      - -Dopengl=false
+      - -Dllvm=disabled
+    build-packages:
+      - build-essential
+      - meson
+      - ninja-build
+      - pkg-config
+      - python3-mako
+      - python3-yaml
+      - libdrm-dev
+      - libwayland-dev
+      - wayland-protocols
+      - libvulkan-dev
+      - zlib1g-dev
+      - libexpat1-dev
+      - glslang-tools
+      - spirv-tools-dev
+      - libllvmspirvlib-22-dev
+      - libdisplay-info-dev
+    override-pull: |
+      craftctl default
+      # Work around LP build environment not having the branch cached
+      git checkout toasted-powervr
 
   x11:
     # X11 support (not much cost to having this)
@@ -345,6 +378,7 @@ parts:
     - apis
     - drm
     - dri
+    - powervr-vulkan
     - nvidia-egl-ext
     - va
     - x11
@@ -415,8 +449,8 @@ parts:
     after: [file-list]
     plugin: nil
     override-prime: |
-      mkdir --parents ${CRAFT_PRIME}/{mesa-2604,kernel-gpu-2604}
-      mv ${CRAFT_PRIME}/usr ${CRAFT_PRIME}/mesa-2604/
+      mkdir --parents ${CRAFT_PRIME}/{lengau-mesa-2604-powervr,kernel-gpu-2604}
+      mv ${CRAFT_PRIME}/usr ${CRAFT_PRIME}/lengau-mesa-2604-powervr/
 
   scripts:
     after: [file-list]
@@ -454,13 +488,15 @@ slots:
     source:
       read:
       - $SNAP/bin
-      - $SNAP/mesa-2604
+      - $SNAP/lengau-mesa-2604-powervr
       - $SNAP_DATA/kernel-gpu-2604
 
 environment:
   COMPONENT_INTERFACE: kernel-gpu-2604
   COMPONENT_SENTINEL_PATH: ${SNAP}/kernel-gpu-2604/kernel-gpu-2604-sentinel
   COMPONENT_TARGET: ${SNAP_DATA}/kernel-gpu-2604
+  PVR_I_WANT_A_BROKEN_VULKAN_DRIVER: 1
+  VK_ICD_FILENAMES: ${SNAP}/lengau-mesa-2604-powervr/share/vulkan/icd.d/powervr_mesa_icd.json
 
 apps:
   component-monitor:
