@@ -154,7 +154,7 @@ parts:
       - libexpat1-dev
       - glslang-tools
       - spirv-tools-dev
-      - libllvmspirvlib-22-dev
+      - libllvmspirvlib-21-dev
       - libdisplay-info-dev
       - llvm-dev
       - libclang-dev
