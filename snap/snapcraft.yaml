@@ -127,7 +127,6 @@ parts:
     #   o powervr_mesa_icd.json
     plugin: meson
     source: https://github.com/LoweRAM/mesa.git
-    source-tag: null
     source-branch: toasted-powervr
     source-depth: 1
     meson-parameters:
@@ -160,8 +159,6 @@ parts:
       - libdisplay-info-dev
     override-pull: |
       craftctl default
-      # Work around LP build environment not having the branch cached
-      git checkout toasted-powervr
 
   x11:
     # X11 support (not much cost to having this)
