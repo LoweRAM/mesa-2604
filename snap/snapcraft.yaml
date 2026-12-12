@@ -139,7 +139,6 @@ parts:
       - -Dgles1=disabled
       - -Dgles2=disabled
       - -Dopengl=false
-      - -Dllvm=disabled
     build-packages:
       - build-essential
       - meson
@@ -157,6 +156,8 @@ parts:
       - spirv-tools-dev
       - libllvmspirvlib-22-dev
       - libdisplay-info-dev
+      - llvm-dev
+      - libclang-dev
     override-pull: |
       craftctl default
 
