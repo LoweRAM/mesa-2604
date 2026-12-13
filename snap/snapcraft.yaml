@@ -160,6 +160,13 @@ parts:
       - libclang-dev
     override-pull: |
       craftctl default
+    override-prime: |
+      craftctl default
+      # Make the ICD library path relative so the loader finds the .so via
+      # LD_LIBRARY_PATH (meson installs to usr/local without dh-style paths,
+      # so the absolute /usr/local/lib path doesn't exist inside the snap)
+      sed -i "s@/usr/local/lib/[a-z0-9_-]\+/@@" \
+        ${CRAFT_PRIME}/usr/local/share/vulkan/icd.d/*.json
 
   x11:
     # X11 support (not much cost to having this)

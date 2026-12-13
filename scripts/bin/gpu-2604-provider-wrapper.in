@@ -21,6 +21,13 @@ __EGL_VENDOR_LIBRARY_DIRS=${__EGL_VENDOR_LIBRARY_DIRS:+$__EGL_VENDOR_LIBRARY_DIR
 __EGL_EXTERNAL_PLATFORM_CONFIG_DIRS=${__EGL_EXTERNAL_PLATFORM_CONFIG_DIRS:+$__EGL_EXTERNAL_PLATFORM_CONFIG_DIRS:}${SELF}/share/egl/egl_external_platform.d
 DRIRC_CONFIGDIR=${SELF}/share/drirc.d
 VK_LAYER_PATH=${VK_LAYER_PATH:+$VK_LAYER_PATH:}${SELF}/share/vulkan/implicit_layer.d/:${SELF}/share/vulkan/explicit_layer.d
+# The PowerVR Vulkan ICD and the non-conformance opt-out live in this content
+# snap — override whatever the host system exported so consumer snaps pick up
+# this driver instead of the system one.
+for icd in ${SELF}/local/share/vulkan/icd.d/powervr_mesa_icd*.json; do
+  VK_ICD_FILENAMES=${VK_ICD_FILENAMES:+$VK_ICD_FILENAMES:}$icd
+done
+PVR_I_WANT_A_BROKEN_VULKAN_DRIVER=1
 XDG_DATA_DIRS=${XDG_DATA_DIRS:+$XDG_DATA_DIRS:}${SELF}/share
 XLOCALEDIR=${SELF}/share/X11/locale
 
@@ -71,6 +78,8 @@ export __EGL_VENDOR_LIBRARY_DIRS
 export __EGL_EXTERNAL_PLATFORM_CONFIG_DIRS
 export DRIRC_CONFIGDIR
 export VK_LAYER_PATH
+export VK_ICD_FILENAMES
+export PVR_I_WANT_A_BROKEN_VULKAN_DRIVER
 export XDG_DATA_DIRS
 export XLOCALEDIR
 
