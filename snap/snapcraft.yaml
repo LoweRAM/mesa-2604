@@ -465,7 +465,7 @@ parts:
       sed \
         -e "s/@ARCH_TRIPLETS@/${ARCH_TRIPLETS[*]}/" \
         -e "s/@COMPONENT_SENTINEL@/kernel-gpu-2604-sentinel/" \
-        -e "s/@COMPONENT_MANGLER@/kernel-gpu-2604-provider-mangler/" \
+        -e "s/@COMPONENT_MANGLER@/kernel-gpu-2604-provider-mangler/" -e "s@/mesa-2604/usr@/lengau-mesa-2604-powervr/usr@g" \
         ${CRAFT_PART_SRC}/${SCRIPT}.in \
         > ${CRAFT_PART_INSTALL}/${SCRIPT}
       chmod 555 ${CRAFT_PART_INSTALL}/${SCRIPT}

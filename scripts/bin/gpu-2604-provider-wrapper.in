@@ -8,7 +8,7 @@ if [ -f ${COMPONENT_PATH}/@COMPONENT_SENTINEL@ ]; then
   . ${COMPONENT_PATH}/@COMPONENT_MANGLER@
 fi
 
-SELF="$( cd -- "$(dirname "$0")/.." ; pwd -P )/mesa-2604/usr"
+SELF="$( cd -- "$(dirname "$0")/.." ; pwd -P )/lengau-mesa-2604-powervr/usr"
 ARCH_TRIPLETS=( @ARCH_TRIPLETS@ )
 
 # VDPAU_DRIVER_PATH only supports a single path, rely on LD_LIBRARY_PATH instead
