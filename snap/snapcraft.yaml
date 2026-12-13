@@ -460,7 +460,12 @@ parts:
     plugin: nil
     override-prime: |
       mkdir --parents ${CRAFT_PRIME}/{lengau-mesa-2604-powervr,kernel-gpu-2604}
-      mv ${CRAFT_PRIME}/usr ${CRAFT_PRIME}/lengau-mesa-2604-powervr/
+      # Idempotent: on re-prime, ${CRAFT_PRIME}/usr may be recreated by a part
+      # priming after this one ran before. Merge instead of failing.
+      if [ -d ${CRAFT_PRIME}/usr ]; then
+        cp -a ${CRAFT_PRIME}/usr/. ${CRAFT_PRIME}/lengau-mesa-2604-powervr/usr/ 2>/dev/null || true
+        rm -rf ${CRAFT_PRIME}/usr
+      fi
 
   scripts:
     after: [file-list]
