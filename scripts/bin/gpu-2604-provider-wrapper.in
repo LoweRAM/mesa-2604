@@ -34,6 +34,11 @@ if [ -n "$icds" ]; then
   VK_ICD_FILENAMES=$icds
 fi
 PVR_I_WANT_A_BROKEN_VULKAN_DRIVER=1
+# Firefox (and other GL consumers) render via EGL/gallium. There is no native
+# PowerVR DRI driver, so point gallium at zink (GL-on-Vulkan) — the Vulkan
+# driver exported above is the same one zink will use for hardware access.
+MESA_LOADER_DRIVER_OVERRIDE=zink
+GALLIUM_DRIVER=zink
 XDG_DATA_DIRS=${XDG_DATA_DIRS:+$XDG_DATA_DIRS:}${SELF}/share
 XLOCALEDIR=${SELF}/share/X11/locale
 
