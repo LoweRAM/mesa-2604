@@ -158,6 +158,11 @@ parts:
       - libdisplay-info-dev
       - llvm-dev
       - libclang-dev
+    # libdisplay-info is a runtime dependency of the powervr driver and is
+    # not pulled in by any stage-package — prime it explicitly.
+    after: [apis, drm]
+    stage-packages:
+      - libdisplay-info3
     override-pull: |
       craftctl default
     override-prime: |
