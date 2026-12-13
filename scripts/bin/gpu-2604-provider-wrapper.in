@@ -24,9 +24,15 @@ VK_LAYER_PATH=${VK_LAYER_PATH:+$VK_LAYER_PATH:}${SELF}/share/vulkan/implicit_lay
 # The PowerVR Vulkan ICD and the non-conformance opt-out live in this content
 # snap — override whatever the host system exported so consumer snaps pick up
 # this driver instead of the system one.
+icds=""
 for icd in ${SELF}/local/share/vulkan/icd.d/powervr_mesa_icd*.json; do
-  VK_ICD_FILENAMES=${VK_ICD_FILENAMES:+$VK_ICD_FILENAMES:}$icd
+  [ -e "$icd" ] || continue
+  icds=${icds:+$icds:}$icd
 done
+if [ -n "$icds" ]; then
+  # Replace, don't append: the host system's ICD would take precedence.
+  VK_ICD_FILENAMES=$icds
+fi
 PVR_I_WANT_A_BROKEN_VULKAN_DRIVER=1
 XDG_DATA_DIRS=${XDG_DATA_DIRS:+$XDG_DATA_DIRS:}${SELF}/share
 XLOCALEDIR=${SELF}/share/X11/locale
