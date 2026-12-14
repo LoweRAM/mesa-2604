@@ -173,6 +173,25 @@ parts:
       sed -i "s@/usr/local/lib/[a-z0-9_-]\+/@@" \
         ${CRAFT_PRIME}/usr/local/share/vulkan/icd.d/*.json
 
+  v4l2-va-driver:
+    plugin: meson
+    source: https://github.com/LoweRAM/qcom-va-driver.git
+    source-branch: master
+    meson-parameters:
+      - --prefix=/usr
+      - --libdir=lib/${CRAFT_ARCH_TRIPLET_BUILD_FOR}
+      - -Dcdsp_vpp=disabled
+      - -Dvulkan_vpp=disabled
+      - -Dgpu_copy=disabled
+    build-packages:
+      - libva-dev
+      - libdrm-dev
+      - meson
+      - ninja-build
+    after: [va, drm]
+    prime:
+      - usr/lib/*/dri/qcom_drv_video.so
+
   x11:
     # X11 support (not much cost to having this)
     #   o libGLX.so.0
